@@ -10,7 +10,7 @@ from the dataset, or quoted from the notebook where it is a reported result.
 
 Run with:   streamlit run app.py
 Data:       place `WA_Fn-UseC_-Telco-Customer-Churn.csv` next to this file
-            (or upload it from the sidebar).
+            (or in a `data/` sub-folder).
 """
 import inspect
 import io
@@ -405,16 +405,12 @@ def compute_importance(_bundle, best_name: str, regrid: bool):
 # ----------------------------------------------------------------------------------------
 st.sidebar.markdown("## 📡 Telco Churn")
 csv_path = find_csv()
-uploaded = st.sidebar.file_uploader("Upload dataset (optional)", type="csv",
-                                    help="IBM Telco Customer Churn CSV (WA_Fn-UseC_-Telco-Customer-Churn.csv)")
-if uploaded is not None:
-    raw = load_raw(uploaded.getvalue())
-elif csv_path is not None:
+if csv_path is not None:
     raw = load_raw(csv_path.read_bytes())
 else:
     banner("Telco Customer Churn Dashboard", "Dataset not found")
     st.warning("Place **WA_Fn-UseC_-Telco-Customer-Churn.csv** in the same folder as `app.py` "
-               "(or in a `data/` sub-folder), or upload it from the sidebar.")
+               "(or in a `data/` sub-folder).")
     st.stop()
 
 missing = EXPECTED_COLS - set(raw.columns)
@@ -496,7 +492,7 @@ if page == PAGES[0]:
                            color_discrete_map=CHURN_COLORS, title="Tenure distribution (months)")
         pchart(fig, 340)
 
-    with st.expander("🧹 Data & preprocessing (from the notebook)", expanded=False):
+    with st.expander("🧹 Data & preprocessing", expanded=False):
         st.markdown(f"""
 - **Shape:** {info['rows']:,} rows × {info['cols']} columns; target = `Churn` (Yes/No); **{info['nan_total']}** standard NaNs.
 - **`TotalCharges`** is stored as text because **{info['blank_tc']}** cells are blank. All of them have `tenure = 0`
