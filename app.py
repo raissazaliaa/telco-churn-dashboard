@@ -41,7 +41,7 @@ from sklearn.tree import DecisionTreeClassifier
 
 warnings.filterwarnings("ignore")
 
-st.set_page_config(page_title="Telco Churn Dashboard", page_icon="📡", layout="wide",
+st.set_page_config(page_title="Telco Churn Dashboard", layout="wide",
                    initial_sidebar_state="expanded")
 
 # ----------------------------------------------------------------------------------------
@@ -403,7 +403,7 @@ def compute_importance(_bundle, best_name: str, regrid: bool):
 # ----------------------------------------------------------------------------------------
 # Load data
 # ----------------------------------------------------------------------------------------
-st.sidebar.markdown("## 📡 Telco Churn")
+st.sidebar.markdown("## Telco Churn")
 csv_path = find_csv()
 if csv_path is not None:
     raw = load_raw(csv_path.read_bytes())
@@ -423,8 +423,8 @@ df, info = prepare(raw)
 # ----------------------------------------------------------------------------------------
 # Sidebar: navigation + global filters
 # ----------------------------------------------------------------------------------------
-PAGES = ["🏠 Overview", "📊 EDA", "🧪 Statistical Analysis", "🧩 Customer Segmentation",
-         "🤖 Churn Prediction", "💡 Business Insights"]
+PAGES = ["Overview", "EDA", "Statistical Analysis", "Customer Segmentation",
+         "Churn Prediction", "Business Insights"]
 page = st.sidebar.radio("Navigate", PAGES, label_visibility="collapsed")
 
 st.sidebar.markdown("---")
@@ -492,7 +492,7 @@ if page == PAGES[0]:
                            color_discrete_map=CHURN_COLORS, title="Tenure distribution (months)")
         pchart(fig, 340)
 
-    with st.expander("🧹 Data & preprocessing", expanded=False):
+    with st.expander("Data & preprocessing", expanded=False):
         st.markdown(f"""
 - **Shape:** {info['rows']:,} rows × {info['cols']} columns; target = `Churn` (Yes/No); **{info['nan_total']}** standard NaNs.
 - **`TotalCharges`** is stored as text because **{info['blank_tc']}** cells are blank. All of them have `tenure = 0`
@@ -509,7 +509,7 @@ if page == PAGES[0]:
                                         for c in df.columns.drop("churn")],
                                "unique values": [df[c].nunique() for c in df.columns.drop("churn")]})
         dframe(schema, height=300)
-    with st.expander("🔎 Data preview (filtered)"):
+    with st.expander("Data preview (filtered)"):
         dframe(fdf.drop(columns="churn").head(200), height=320)
         st.download_button("Download filtered data (CSV)", fdf.drop(columns="churn").to_csv(index=False).encode(),
                            "telco_filtered.csv", "text/csv")
@@ -711,7 +711,7 @@ normal) with **Cliff's delta** as effect size; Welch's t-test shown for referenc
 - All three numeric variables differ significantly between churned and retained customers (p < 1e-70). `tenure` has the
   largest effect (Cliff's δ = −0.48: churners have much shorter tenure); `MonthlyCharges` is a small positive effect (+0.24);
   `TotalCharges` is lower for churners (−0.30) mostly because it grows with tenure.
-- ⚠️ These are **associations, not proof of causation**.
+- Note: these are **associations, not proof of causation**.
 """)
 
 # ========================================================================================
@@ -839,7 +839,7 @@ elif page == PAGES[4]:
     kpi(c[3], "Best F1", f"{res['F1'].max():.3f}", res["F1"].idxmax())
     kpi(c[4], "“Always stay” accuracy", pct(base * 100), "Accuracy alone is misleading on this imbalanced target")
 
-    t1, t2, t3, t4 = st.tabs(["Model comparison", "Evaluation", "Feature importance", "🔮 Predict a customer"])
+    t1, t2, t3, t4 = st.tabs(["Model comparison", "Evaluation", "Feature importance", "Predict a customer"])
     metric_cols = ["CV ROC-AUC (train)", "Accuracy", "Precision", "Recall", "F1", "ROC-AUC"]
 
     with t1:
@@ -909,7 +909,7 @@ elif page == PAGES[4]:
   understates the combined importance of tenure/billing.
 - **Direction (Logistic Regression):** fiber-optic internet, month-to-month contract, streaming services and paperless billing raise risk;
   longer tenure, DSL, two-year contracts and no internet service lower it.
-- ⚠️ Do **not** interpret the `MonthlyCharges` and `TotalCharges` coefficients in isolation — they are collinearity artifacts.""")
+- Note: do **not** interpret the `MonthlyCharges` and `TotalCharges` coefficients in isolation — they are collinearity artifacts.""")
 
     with t4:
         st.markdown("Enter a customer profile to score churn risk with any of the trained models.")
